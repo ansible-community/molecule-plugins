@@ -1,0 +1,84 @@
+name: Bug report
+description: Report a reproducible problem with molecule-plugins.
+title: "[Bug]: "
+type: Bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please keep the report concise. Redact secrets and sensitive details from examples and logs.
+
+  - type: input
+    id: molecule-version
+    attributes:
+      label: Molecule version
+      description: The installed `molecule` version.
+      placeholder: "e.g. v26.12.0"
+    validations:
+      required: true
+
+  - type: input
+    id: molecule-plugins-version
+    attributes:
+      label: molecule-plugins version
+      description: The installed version, or the commit/branch if using a checkout.
+      placeholder: "e.g. 26.11.0 or a Git commit"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: driver
+    attributes:
+      label: Related driver
+      options:
+        - Azure
+        - Containers
+        - Docker
+        - EC2
+        - GCE
+        - OpenStack
+        - Podman
+        - Vagrant
+        - Not applicable
+        - Not sure
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps-and-behavior
+    attributes:
+      label: Reproduction steps and behavior
+      description: Include the exact command(s), what happened, and what you expected to happen.
+      placeholder: |
+        1. Configure ...
+        2. Run ...
+        3. Expected ...; got ...
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Provide the OS, Python, and `ansible-core` versions.
+      placeholder: "e.g. Ubuntu 24.04, Python 3.12, ansible-core 2.18"
+    validations:
+      required: true
+
+  - type: textarea
+    id: configuration-and-output
+    attributes:
+      label: Configuration and error output (optional)
+      description: Add only the relevant configuration or error/traceback needed to reproduce the issue.
+      placeholder: Paste a minimal, sanitized example.
+    validations:
+      required: false
+
+  - type: input
+    id: repository-url
+    attributes:
+      label: GitHub repository link (optional)
+      description: Link to the repository containing the scenario, playbook, or project, if available.
+      placeholder: "https://github.com/owner/repository"
+    validations:
+      required: false

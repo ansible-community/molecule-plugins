@@ -1,0 +1,45 @@
+name: Feature request
+description: Propose an enhancement to molecule-plugins.
+title: "RFE: "
+type: Feature
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Keep the request concise. Explain the use case and the change that would help.
+
+  - type: dropdown
+    id: driver
+    attributes:
+      label: Related driver
+      options:
+        - Azure
+        - Containers
+        - Docker
+        - EC2
+        - GCE
+        - OpenStack
+        - Podman
+        - Vagrant
+        - Not applicable
+        - Not sure
+    validations:
+      required: true
+
+  - type: textarea
+    id: request
+    attributes:
+      label: Use case and requested change
+      description: What are you trying to do, what limitation are you hitting, and what should molecule-plugins do?
+      placeholder: Briefly describe the problem and the enhancement you have in mind.
+    validations:
+      required: true
+
+  - type: input
+    id: repository-url
+    attributes:
+      label: GitHub repository link (optional)
+      description: Link to a repository showing the use case, if available.
+      placeholder: "https://github.com/owner/repository"
+    validations:
+      required: false
