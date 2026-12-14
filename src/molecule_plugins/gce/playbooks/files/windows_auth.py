@@ -18,7 +18,7 @@ from __future__ import annotations
 import argparse
 import base64
 import copy
-import datetime
+import datetime as dt
 import json
 import time
 
@@ -67,12 +67,12 @@ def GetModulusExponentInBase64(key):
 
 def GetExpirationTimeString():
     """Return an RFC3339 UTC timestamp for 5 minutes from now."""
-    utc_now = datetime.datetime.utcnow()
+    utc_now = dt.datetime.utcnow()
     # These metadata entries are one-time-use, so the expiration time does
     # not need to be very far in the future. In fact, one minute would
     # generally be sufficient. Five minutes allows for minor variations
     # between the time on the client and the time on the server.
-    expire_time = utc_now + datetime.timedelta(minutes=5)
+    expire_time = utc_now + dt.timedelta(minutes=5)
     return expire_time.strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
