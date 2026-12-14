@@ -53,6 +53,8 @@ repos:
       - id: biome-check
         name: biome
         alias: biome
+        # Leave YAML and Markdown to yamllint and markdownlint. Some YAML files contain raw Jinja blocks.
+        exclude: \.(md|ya?ml)$
         args: [--unsafe]
         priority: 0
 
