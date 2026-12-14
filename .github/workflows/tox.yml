@@ -30,14 +30,13 @@ jobs:
   tox:
     uses: ansible/team-devtools/.github/workflows/tox.yml@main
     with:
-      default_python: "3.10" # for lint
+      default_python: "3.11" # for lint
       max_python: "3.14"
-      min_python: "3.10"
+      min_python: "3.11"
       other_names: |
         lint
         pkg
         devel
-        py310
         py311
         py312
         py313

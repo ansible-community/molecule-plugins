@@ -4,7 +4,7 @@
 name = "molecule-plugins"
 description = "Molecule Plugins"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 license = "MIT"
 authors = [{ "name" = "Sorin Sbarnea", "email" = "sorin.sbarnea@gmail.com" }]
 maintainers = [{ "name" = "Sorin Sbarnea", "email" = "sorin.sbarnea@gmail.com" }]
@@ -20,7 +20,6 @@ classifiers = [
   "Programming Language :: Python",
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3 :: Only",
-  "Programming Language :: Python :: 3.10",
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
@@ -83,7 +82,7 @@ vagrant = ["python-vagrant"]
 [dependency-groups]
 dev = ["bindep>=2.13.0", "molecule[test]>=25.1.0", "pytest-helpers-namespace>=2019.1.8"]
 docker = ["docker>=4.3.1", "requests>=2.32.5", "selinux>=0.3.0 ; sys_platform == 'linux2'", "selinux>=0.3.0 ; sys_platform == 'linux'"]
-lint = ["ansible-lint>=6.12.1", "codespell>=2.4.1", "molecule>=25.7.0", "mypy>=1.17.1", "pip>=25.2", "prek>=0.5.0", "pydoclint>=0.7.1", "pylint>=3.3.8", "ruff>=0.12.11", "setuptools>=51.1.1", "tombi>=0.7.32", "tomli>=2.0.1; python_full_version < '3.11'"]
+lint = ["ansible-lint>=6.12.1", "codespell>=2.4.1", "molecule>=25.7.0", "mypy>=1.17.1", "pip>=25.2", "prek>=0.5.0", "pydoclint>=0.7.1", "pylint>=3.3.8", "ruff>=0.12.11", "setuptools>=51.1.1", "tombi>=0.7.32"]
 pkg = ["build>=0.9", "pip>=25.2", "pipx>=1.7.1", "twine>=4.0.1"]
 
 [build-system]
@@ -105,7 +104,7 @@ cache_dir = "./.cache/.mypy"
 # Non-strict still catches genuine type errors without demanding annotations.
 exclude = ["build", "test"]
 files = ["src"]
-python_version = "3.10"
+python_version = "3.11"
 
 [[tool.mypy.overrides]]
 ignore_missing_imports = true
@@ -388,7 +387,7 @@ cache-dir = "./.cache/.ruff"
 fix = true
 line-length = 100
 required-version = ">=0.7.1"
-target-version = "py310"
+target-version = "py311"
 
 [tool.ruff.lint]
 ignore = [
