@@ -37,7 +37,7 @@ repos:
         priority: 1
 
   - repo: https://github.com/astral-sh/uv-pre-commit
-    rev: 0.13.15
+    rev: 0.14.0
     hooks:
       - id: uv-sync
       - id: uv-lock
@@ -76,7 +76,7 @@ repos:
         priority: 0
 
   - repo: https://github.com/pycqa/pylint.git
-    rev: v4.2.0
+    rev: v4.2.1
     hooks:
       - id: pylint
         priority: 1
