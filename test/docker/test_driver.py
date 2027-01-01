@@ -24,14 +24,18 @@
 from __future__ import annotations
 
 import json
+import sys
+import types
 
 from pathlib import Path
+from unittest.mock import MagicMock
 
 import pytest
 
 from jsonschema import Draft202012Validator, ValidationError, validate
 
 from molecule import api
+from molecule_plugins.docker.driver import Docker
 
 
 def test_docker_driver_is_detected(driver_name: str):
@@ -143,3 +147,156 @@ def test_docker_driver_schema_validation(config, valid):
     else:
         with pytest.raises(ValidationError):
             validate(instance=config, schema=schema)
+
+
+def _make_fake_docker(
+    from_env_callable: object,
+) -> tuple[types.ModuleType, type[Exception]]:
+    """Build a minimal fake docker module for sanity_checks unit tests.
+
+    Args:
+        from_env_callable: Callable replacing docker.from_env.
+
+    Returns:
+        A tuple of (fake_docker_module, fake_docker_exception_class).
+    """
+
+    class FakeDockerException(Exception):
+        """Stand-in for docker.errors.DockerException."""
+
+    fake_docker = types.ModuleType("docker")
+    fake_docker.errors = types.SimpleNamespace(DockerException=FakeDockerException)  # type: ignore[attr-defined]
+    fake_docker.from_env = from_env_callable  # type: ignore[attr-defined]
+    return fake_docker, FakeDockerException
+
+
+def test_docker_sanity_checks_includes_ping_exception_message(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Asserts that sanity_checks propagates the DockerException message from ping().
+
+    Args:
+        monkeypatch: Pytest monkeypatch fixture.
+    """
+    driver = Docker()
+    mock_client = MagicMock()
+    from_env_mock = MagicMock(return_value=mock_client)
+    fake_docker, docker_exc = _make_fake_docker(from_env_mock)
+    mock_client.ping.side_effect = docker_exc(
+        "Error while fetching server API version: connection refused",
+    )
+    monkeypatch.setitem(sys.modules, "docker", fake_docker)
+
+    captured: list[str] = []
+
+    def fake_sysexit(msg: str) -> None:
+        captured.append(msg)
+        raise SystemExit(1)
+
+    monkeypatch.setattr("molecule_plugins.docker.driver.sysexit_with_message", fake_sysexit)
+
+    with pytest.raises(SystemExit) as exc_info:
+        driver.sanity_checks()
+
+    assert exc_info.value.code == 1
+    assert captured == [
+        "Unable to contact the Docker daemon: "
+        "Error while fetching server API version: connection refused\n"
+        "Please refer to https://docs.docker.com/config/daemon/ "
+        "for managing the daemon",
+    ]
+    # Failed sanity checks must not be cached as passed
+    with pytest.raises(SystemExit):
+        driver.sanity_checks()
+    assert from_env_mock.call_count == 2
+
+
+def test_docker_sanity_checks_includes_from_env_exception_message(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Asserts that sanity_checks propagates the DockerException message from from_env().
+
+    Args:
+        monkeypatch: Pytest monkeypatch fixture.
+    """
+    driver = Docker()
+    from_env_mock = MagicMock()
+    fake_docker, docker_exc = _make_fake_docker(from_env_mock)
+    from_env_mock.side_effect = docker_exc("No such file or directory: /var/run/docker.sock")
+    monkeypatch.setitem(sys.modules, "docker", fake_docker)
+
+    captured: list[str] = []
+
+    def fake_sysexit(msg: str) -> None:
+        captured.append(msg)
+        raise SystemExit(1)
+
+    monkeypatch.setattr("molecule_plugins.docker.driver.sysexit_with_message", fake_sysexit)
+
+    with pytest.raises(SystemExit) as exc_info:
+        driver.sanity_checks()
+
+    assert exc_info.value.code == 1
+    assert captured == [
+        "Unable to contact the Docker daemon: "
+        "No such file or directory: /var/run/docker.sock\n"
+        "Please refer to https://docs.docker.com/config/daemon/ "
+        "for managing the daemon",
+    ]
+
+
+@pytest.mark.parametrize("raw_message", ["", "   "])
+def test_docker_sanity_checks_handles_empty_exception_message(
+    monkeypatch: pytest.MonkeyPatch,
+    raw_message: str,
+) -> None:
+    """Asserts that sanity_checks formats cleanly when DockerException has no message.
+
+    Args:
+        monkeypatch: Pytest monkeypatch fixture.
+        raw_message: Empty or whitespace-only exception message to test.
+    """
+    driver = Docker()
+    mock_client = MagicMock()
+    fake_docker, docker_exc = _make_fake_docker(lambda: mock_client)
+    mock_client.ping.side_effect = docker_exc(raw_message)
+    monkeypatch.setitem(sys.modules, "docker", fake_docker)
+
+    captured: list[str] = []
+
+    def fake_sysexit(msg: str) -> None:
+        captured.append(msg)
+        raise SystemExit(1)
+
+    monkeypatch.setattr("molecule_plugins.docker.driver.sysexit_with_message", fake_sysexit)
+
+    with pytest.raises(SystemExit):
+        driver.sanity_checks()
+
+    assert captured == [
+        "Unable to contact the Docker daemon. "
+        "Please refer to https://docs.docker.com/config/daemon/ "
+        "for managing the daemon",
+    ]
+
+
+def test_docker_sanity_checks_passes_and_caches_result(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Asserts that sanity_checks marks passed on success and skips repeated checks.
+
+    Args:
+        monkeypatch: Pytest monkeypatch fixture.
+    """
+    driver = Docker()
+    mock_client = MagicMock()
+    from_env_mock = MagicMock(return_value=mock_client)
+    fake_docker, _ = _make_fake_docker(from_env_mock)
+    monkeypatch.setitem(sys.modules, "docker", fake_docker)
+
+    driver.sanity_checks()
+    assert from_env_mock.call_count == 1
+    mock_client.ping.assert_called_once_with()
+
+    driver.sanity_checks()
+    assert from_env_mock.call_count == 1
