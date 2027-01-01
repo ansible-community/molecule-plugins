@@ -251,9 +251,11 @@ class Docker(Driver):
 
             docker_client = docker.from_env()
             docker_client.ping()
-        except docker.errors.DockerException:
+        except docker.errors.DockerException as exc:
+            exc_msg = str(exc).strip()
+            detail = f": {exc_msg}\n" if exc_msg else ". "
             msg = (
-                "Unable to contact the Docker daemon. "
+                f"Unable to contact the Docker daemon{detail}"
                 "Please refer to https://docs.docker.com/config/daemon/ "
                 "for managing the daemon"
             )
